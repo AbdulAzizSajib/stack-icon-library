@@ -1,0 +1,59 @@
+export const endpoints = {
+    auth: {
+        register: "/auth/register",
+        verifyEmail: "/auth/verify-email",
+        resendOtp: "/auth/resend-otp",
+        login: "/auth/login",
+        me: "/auth/me",
+        refreshToken: "/auth/refresh-token",
+        changePassword: "/auth/change-password",
+        forgetPassword: "/auth/forget-password",
+        resetPassword: "/auth/reset-password",
+        googleLogin: "/auth/login/google",
+        googleSuccess: "/auth/google/success",
+        logout: "/auth/logout",
+    },
+    users: {
+        list: "/users",
+        stats: "/users/stats",
+        role: (id: string) => `/users/${id}/role`,
+        revokeSessions: (id: string) => `/users/${id}/revoke-sessions`,
+        createAdmin: "/users/create-admin",
+        me: "/users/me",
+    },
+    categories: {
+        list: "/categories",
+        bySlug: (slug: string) => `/categories/${slug}`,
+        byId: (id: string) => `/categories/${id}`,
+    },
+    tags: {
+        list: "/tags",
+        bySlug: (slug: string) => `/tags/${slug}`,
+    },
+    svg: {
+        list: "/svg",
+        bySlug: (slug: string) => `/svg/${slug}`,
+        rawIcon: (slug: string) => `/svg/${slug}`,
+        upload: "/svg/upload",
+        pasteBulk: "/svg/paste-bulk",
+        track: (slug: string) => `/svg/${slug}/track`,
+    },
+    admin: {
+        overview: "/admin/overview",
+    },
+    usageEvents: {
+        list: "/usage-events",
+        summary: "/usage-events/summary",
+    },
+
+    requestsvg: {
+        request: "/request-svg",
+        list: "/request-svg",
+        // PATCH /api/request-svg/:id/mark-added
+        markAdded: (id: string) => `/request-svg/${id}/mark-added`,
+        reopen: (id: string) => `/request-svg/${id}/reopen`,
+        byId: (id: string) => `/request-svg/${id}`,
+
+    }
+
+} as const;
