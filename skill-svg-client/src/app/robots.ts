@@ -9,13 +9,8 @@ export default function robots(): MetadataRoute.Robots {
                 userAgent: "*",
                 allow: "/",
                 disallow: [
+                    // /login is left crawlable so its noindex tag can be seen.
                     "/admin",
-                    "/admin/",
-                    "/login",
-                    "/register",
-                    "/verify-email",
-                    "/reset-password",
-                    "/forgot-password",
                     "/change-password",
                     "/my-profile",
                     "/dashboard",
@@ -24,6 +19,5 @@ export default function robots(): MetadataRoute.Robots {
             },
         ],
         sitemap: `${SITE_URL}/sitemap.xml`,
-        host: SITE_URL,
     };
 }

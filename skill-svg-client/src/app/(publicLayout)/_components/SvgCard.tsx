@@ -38,7 +38,7 @@ export function SvgCard({ svg }: { svg: ISvg }) {
         ) : (
           <Image
             src={previewUrl}
-            alt=""
+            alt={`${name} SVG icon`}
             width={56}
             height={56}
             onLoad={() => setStatus('loaded')}

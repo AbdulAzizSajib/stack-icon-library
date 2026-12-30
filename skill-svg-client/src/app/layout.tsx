@@ -6,7 +6,7 @@ import QueryProviders from "@/providers/QueryProvider";
 // import { Toaster } from "@/components/ui/sonner";
 import { SelectedIconsProvider } from "@/context/SelectedIconsContext";
 import toast, { Toaster } from 'react-hot-toast';
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 
 const spaceGroteskHeading = Space_Grotesk({subsets:['latin'],variable:'--font-heading'});
 
@@ -40,30 +40,18 @@ export const metadata: Metadata = {
   authors: [{ name: "AbdulAzizSajib", url: "https://abdulazizsajib.vercel.app/" }],
   creator: "AbdulAzizSajib",
   publisher: SITE_NAME,
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TITLE}`,
     description: SITE_DESCRIPTION,
     locale: "en_US",
-    images: [
-      {
-        url: DEFAULT_OG_IMAGE,
-        width: 1200,
-        height: 630,
-        alt: SITE_NAME,
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE_NAME,
+    title: `${SITE_NAME} — ${SITE_TITLE}`,
     description: SITE_DESCRIPTION,
-    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,
@@ -75,9 +63,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
       "max-video-preview": -1,
     },
-  },
-  icons: {
-    icon: "/favicon.ico",
   },
   category: "technology",
 };

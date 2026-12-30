@@ -79,7 +79,15 @@ export default function SvgBrowseClient() {
   );
 
   const onSearch = (search: string) => updateUrl({ search, page: 1 });
-  const onPageChange = (page: number) => updateUrl({ page });
+
+  const pageHref = (page: number) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (page > 1) params.set('page', String(page));
+    else params.delete('page');
+    const queryString = params.toString();
+    return queryString ? `${pathname}?${queryString}` : pathname;
+  };
+  const onPageChange = (page: number) => startNavigation(() => router.push(pageHref(page)));
 
   const onRequestSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -182,7 +190,12 @@ export default function SvgBrowseClient() {
       )}
       <SelectedIconsBar />
       {meta ? (
-        <SvgPagination page={meta.page} totalPages={meta.totalPages} onChange={onPageChange} />
+        <SvgPagination
+          page={meta.page}
+          totalPages={meta.totalPages}
+          getHref={pageHref}
+          onChange={onPageChange}
+        />
       ) : null}
 
       {/* how to use */}
