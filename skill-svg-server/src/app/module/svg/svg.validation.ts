@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { Visibility } from "../../../generated/prisma/client";
 
+const svgContentSchema = z
+  .string({ error: "SVG content is required" })
+  .min(10, "SVG content too short")
+  .max(2_097_152, "SVG content exceeds 2MB");
+
 const uploadSvgBodySchema = z.object({
   title: z.string().max(120).optional(),
   visibility: z.nativeEnum(Visibility).optional().default(Visibility.PUBLIC),
@@ -10,10 +15,7 @@ const pasteSvgSchema = z.object({
   items: z
     .array(
       z.object({
-        svgContent: z
-          .string({ error: "SVG content is required" })
-          .min(10, "SVG content too short")
-          .max(2_097_152, "SVG content exceeds 2MB"),
+        svgContent: svgContentSchema,
         title: z.string().max(120).optional(),
         visibility: z.nativeEnum(Visibility).optional().default(Visibility.PUBLIC),
       }),
@@ -25,6 +27,7 @@ const pasteSvgSchema = z.object({
 const updateSvgSchema = z.object({
   title: z.string().max(120).optional(),
   visibility: z.nativeEnum(Visibility).optional(),
+  svgContent: svgContentSchema.optional(),
 });
 
 const trackEventSchema = z.object({
@@ -38,7 +41,7 @@ const serveIconQuerySchema = z.object({
 
 const listSvgQuerySchema = z.object({
   page: z.coerce.number().int().positive().optional().default(1),
-  limit: z.coerce.number().int().min(1).max(200).optional().default(20),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(20),
   search: z.string().optional(),
   sortBy: z.enum(["title", "createdAt", "viewCount", "copyCount"]).optional(),
   sortOrder: z.enum(["asc", "desc"]).optional(),

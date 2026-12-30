@@ -7,6 +7,9 @@ import { sendResponse } from "../../shared/sendResponse";
 import { getUsageContext } from "../../utils/recordUsage";
 import { svgService } from "./svg.service";
 
+// Icons can be replaced in the admin, so copies must expire within a day.
+const ICON_CACHE_CONTROL = "public, max-age=86400";
+
 const getSlugParam = (req: Request): string => {
   const { slug } = req.params;
 
@@ -86,7 +89,7 @@ const options = Object.keys(formatOptions).length > 0 ? formatOptions : undefine
     const svgContent = await svgService.getMultipleSvgIcons(slugList, usage, options);
 
     res.setHeader("Content-Type", "image/svg+xml");
-    res.setHeader("Cache-Control", "public, max-age=31536000");
+    res.setHeader("Cache-Control", ICON_CACHE_CONTROL);
     return res.send(svgContent);
   }
 
@@ -99,7 +102,7 @@ const options = Object.keys(formatOptions).length > 0 ? formatOptions : undefine
   );
 
   res.setHeader("Content-Type", "image/svg+xml");
-  res.setHeader("Cache-Control", "public, max-age=31536000");
+  res.setHeader("Cache-Control", ICON_CACHE_CONTROL);
   res.send(svgContent);
 });
 

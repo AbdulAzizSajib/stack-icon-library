@@ -17,7 +17,7 @@ before(async () => {
     const url = String(input);
     if (!url.startsWith(CDN)) return realFetch(input, init);
     const slug = url.slice(CDN.length);
-    return new Response(`<svg viewBox="0 0 10 10" width="10" height="10"><path id="${slug}"/></svg>`);
+    return new Response(`<svg viewBox="0 0 10 10" width="10" height="10" fill="none"><path id="${slug}"/></svg>`);
   };
   await startApp();
 });
@@ -119,6 +119,36 @@ test("published links keep working for every visibility", async () => {
   assert.equal(combined.status, 200);
   assert.deepEqual([...combined.text.matchAll(/id="(\w+)"/g)].map((m) => m[1]), ["secret", "react", "next"]);
   assert.match(combined.text, /^<svg [^>]*width="208" height="64"/);
+  assert.match(combined.text, /^<svg [^>]*xmlns:xlink=/);
+  assert.equal(combined.text.match(/ fill="none"/g)?.length, 3);
+});
+
+test("an icon's drawing can be replaced without changing its link", async (t) => {
+  let uploads = 0;
+  t.mock.method(cloudinary.uploader, "upload_stream", (_options: unknown, done: any) => {
+    uploads += 1;
+    const stream = new PassThrough().resume();
+    stream.on("end", () => done(undefined, { secure_url: CDN + "image/upload/v2/new.svg" }));
+    return stream;
+  });
+  const svgContent = '<svg viewBox="0 0 2 2" onload="x()"><path d="M1 1"/></svg>';
+
+  assert.equal((await api("PATCH", "/svg/react", { cookie: user, body: { svgContent } })).status, 403);
+  const invalid = await api("PATCH", "/svg/react", { cookie: admin, body: { svgContent: "not an svg at all" } });
+  assert.equal(invalid.status, 422);
+  assert.equal(uploads, 0);
+
+  await prisma.svgFile.update({ where: { slug: "react" }, data: { viewCount: 7 } });
+  const res = await api("PATCH", "/svg/react", { cookie: admin, body: { svgContent } });
+  assert.equal(res.status, 200);
+  const saved = await prisma.svgFile.findUniqueOrThrow({ where: { slug: "react" } });
+  assert.equal(saved.title, "react");
+  assert.equal(saved.viewCount, 7);
+  assert.equal(saved.cdnUrl, CDN + "image/upload/fl_sanitize/v2/new.svg");
+  assert.doesNotMatch(saved.sanitizedSvg, /onload/);
+
+  await api("PATCH", "/svg/react", { cookie: admin, body: { title: "React" } });
+  assert.equal(uploads, 1);
 });
 
 test("bulk paste saves items that share a title and reports the rest by index", async (t) => {

@@ -42,15 +42,9 @@ const generateUniqueSvgSlug = async (slugInput?: string, taken = new Set<string>
   }
 };
 
-// ── Core: validate → sanitize → upload → store ────────────────
-const processSvgContent = async (payload: SvgInputPayload) => {
-  const {
-    svgContent,
-    title,
-    visibility = Visibility.PUBLIC,
-    sourceFileName,
-  } = payload;
-
+// ── Core: validate → sanitize → upload ────────────────────────
+// Returns the fields that describe the drawing itself, for new and replaced icons.
+const storeSvgContent = async (svgContent: string, resolveSlug: () => Promise<string>) => {
   // 1. Validate
   const validation = validateSvg(svgContent);
   if (!validation.isValid) {
@@ -60,7 +54,7 @@ const processSvgContent = async (payload: SvgInputPayload) => {
   // 2. Sanitize
   const { sanitizedSvg, removedCount, removedItems } = sanitizeSvg(svgContent);
 
-  const slug = payload.slug ?? (await generateUniqueSvgSlug(sourceFileName ?? title));
+  const slug = await resolveSlug();
 
   // 3. Upload sanitized SVG to Cloudinary
   const svgBuffer = Buffer.from(sanitizedSvg, "utf8");
@@ -84,9 +78,7 @@ const processSvgContent = async (payload: SvgInputPayload) => {
     sanitizedCount: removedCount,
   });
 
-  // 5. Persist
-  const createData: Prisma.SvgFileCreateInput = {
-    title: title ?? null,
+  return {
     slug,
     originalSvg: svgContent,
     sanitizedSvg,
@@ -95,6 +87,20 @@ const processSvgContent = async (payload: SvgInputPayload) => {
     isValid: validation.isValid,
     hasMalicious: validation.hasMalicious,
     validationLog,
+  };
+};
+
+const processSvgContent = async (payload: SvgInputPayload) => {
+  const { svgContent, title, visibility = Visibility.PUBLIC, sourceFileName } = payload;
+
+  const stored = await storeSvgContent(
+    svgContent,
+    async () => payload.slug ?? (await generateUniqueSvgSlug(sourceFileName ?? title)),
+  );
+
+  const createData: Prisma.SvgFileCreateInput = {
+    ...stored,
+    title: title ?? null,
     visibility,
   };
 
@@ -179,7 +185,7 @@ const listSvgFiles = async (query: Record<string, unknown>, isAdmin: boolean) =>
     filterableFields: ["visibility"],
     defaultSortBy: "createdAt",
     defaultSortOrder: "desc",
-    maxLimit: 200,
+    maxLimit: 500,
   });
 
   // Optimize: Only fetch necessary fields
@@ -275,18 +281,23 @@ const trackCopyEvent = async (slugs: string[], eventType: EventType, usage: Usag
   return { tracked: true };
 };
 
-// ── Update metadata ────────────────────────────────────────────
+// ── Update details or drawing ────────────────────────────────────────────
 const updateSvgFile = async (
   slug: string,
-  payload: { title?: string; visibility?: Visibility },
+  { svgContent, ...details }: { title?: string; visibility?: Visibility; svgContent?: string },
 ) => {
   const svgFile = await prisma.svgFile.findUnique({ where: { slug } });
   if (!svgFile) throw new AppError(status.NOT_FOUND, "SVG not found");
 
+  // The slug never changes, so published links show the new drawing. The old
+  // CDN file is kept, because its address may have been shared directly.
+  const drawing = svgContent ? await storeSvgContent(svgContent, async () => slug) : {};
+
   return prisma.svgFile.update({
     where: { slug },
     data: {
-      ...payload,
+      ...details,
+      ...drawing,
     },
   });
 };
@@ -444,13 +455,18 @@ const getMultipleSvgIcons = async (
       const viewBoxMatch = file.content.match(/viewBox=["']([^"']+)["']/i);
       const viewBox = viewBoxMatch?.[1] ?? `0 0 ${width} ${height}`;
 
+      // Drawing attributes on the root, such as fill="none", apply to everything inside.
+      const rootTag = file.content.match(/<svg[^>]*>/i)?.[0] ?? "";
+      const rootStyle = [...rootTag.matchAll(/\s(?:fill|stroke|color)[\w-]*=(?:"[^"]*"|'[^']*')/gi)].join("");
+
       const x = i * (width + gap);
 
-      return `  <svg x="${x}" y="0" width="${width}" height="${height}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+      return `  <svg x="${x}" y="0" width="${width}" height="${height}" viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg"${rootStyle}>${inner}</svg>`;
     })
     .join("\n");
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${height}" viewBox="0 0 ${totalWidth} ${height}">\n${symbols}\n</svg>`;
+  // Icons may use xlink:href; without the namespace the whole image is invalid.
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${totalWidth}" height="${height}" viewBox="0 0 ${totalWidth} ${height}">\n${symbols}\n</svg>`;
 };
 
 export const svgService = {
