@@ -37,10 +37,10 @@ const steps = [
 
 export default function HowToUse() {
   return (
-    <div className="max-w-2xl mx-auto py-10 flex flex-col gap-12">
+    <div id="how-to-use" className="max-w-2xl mx-auto scroll-mt-6 py-10 flex flex-col gap-12">
       {/* Steps */}
       <div>
-        <h2 className="text-xl font-bold text-foreground mb-2">How to Use</h2>
+        <h2 className="text-xl font-bold text-foreground mb-2">How to use</h2>
         <div className="flex flex-col">
           {steps.map((step, i) => (
             <div key={i} className="flex gap-4 py-4 border-b border-border last:border-none">

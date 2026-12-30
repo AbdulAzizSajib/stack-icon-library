@@ -60,6 +60,7 @@ export interface IPasteBulkResult {
 export interface IUpdateSvgPayload {
     title?: string;
     visibility?: Visibility;
+    svgContent?: string;
 }
 
 export type SvgUsageType = "link" | "embed" | "external_embed";

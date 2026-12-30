@@ -45,13 +45,13 @@ export function SvgSearchBar({
   return (
     <form
       role="search"
-      className="w-full sm:w-96"
+      className="w-full"
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit(value.trim());
       }}
     >
-      <div className="flex items-center rounded-xl border border-border bg-background py-1.5 pr-1.5 pl-3.5 transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
+      <div className="flex items-center rounded-2xl border border-border bg-background py-2 pr-2 pl-4 shadow-[0_8px_24px_-12px_rgb(28_25_23/0.18)] transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
         <Search className="mr-2.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 
         <input
@@ -62,7 +62,7 @@ export function SvgSearchBar({
           aria-label="Search symbols"
           aria-keyshortcuts="Meta+K Control+K"
           placeholder="Search… react, go, tailwind"
-          className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm [&::-webkit-search-cancel-button]:hidden"
+          className="h-10 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
 
         {value ? (
@@ -86,7 +86,7 @@ export function SvgSearchBar({
 
         <button
           type="submit"
-          className="h-9 shrink-0 cursor-pointer rounded-lg bg-primary px-4 text-[13px] font-medium text-primary-foreground transition hover:opacity-85 active:scale-95"
+          className="h-10 shrink-0 cursor-pointer rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground transition hover:opacity-85 active:scale-95"
         >
           Search
         </button>

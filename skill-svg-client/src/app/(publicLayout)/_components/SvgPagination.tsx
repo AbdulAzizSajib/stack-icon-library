@@ -22,11 +22,11 @@ export function SvgPagination({
     // Real links, so crawlers can reach the icons on later pages.
     const pageButton = (target: number, label: ReactNode) =>
         target < 1 || target > totalPages ? (
-            <Button variant="outline" size="sm" disabled>
+            <Button variant="outline" className="h-10 px-4" disabled>
                 {label}
             </Button>
         ) : (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild variant="outline" className="h-10 px-4">
                 <Link
                     href={getHref(target)}
                     prefetch={false}

@@ -1,5 +1,7 @@
 'use client';
 
+import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useState, useTransition } from 'react';
 import toast from 'react-hot-toast';
@@ -7,6 +9,7 @@ import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { useSelectedIcons } from '@/context/SelectedIconsContext';
 import { useSvgList } from '@/hooks/useSvg';
+import { cn } from '@/lib/utils';
 import { createRequestSvgAction } from '@/services/request-svg/create.action';
 import type { ISvgListQuery } from '@/types/svg.types';
 
@@ -15,6 +18,11 @@ import { SvgPagination } from './SvgPagination';
 import { SvgSearchBar } from './SvgSearchBar';
 import { SelectedIconsBar } from './SelectedIconsBar';
 import HowToUse from './howtouse';
+
+const SEARCH_EXAMPLES = ['React', 'TypeScript', 'Docker', 'Python'];
+
+const HEADER_LINK_CLASS =
+  'inline-flex h-10 items-center rounded-lg px-3 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
 export default function SvgBrowseClient() {
   const pathname = usePathname();
@@ -27,7 +35,7 @@ export default function SvgBrowseClient() {
 
   const query = useMemo<ISvgListQuery>(() => {
     const page = Number(searchParams.get('page') ?? 1);
-    const limit = Number(searchParams.get('limit') ?? 200);
+    const limit = Number(searchParams.get('limit') ?? 500);
     return {
       page,
       limit,
@@ -134,47 +142,60 @@ export default function SvgBrowseClient() {
     <section
       className={`mx-auto max-w-6xl space-y-6 px-4 pt-6 sm:px-6 ${selected.length > 0 ? 'pb-40 sm:pb-24' : ''}`}
     >
-      <header className="flex flex-col items-center text-center gap-2 py-2">
-        {/* Badge */}
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-3 py-1">
-          <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
-          <span className="text-xs text-muted-foreground">
-            free to use · no attribution required
-          </span>
+      <header>
+        <div className="flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="-m-1 flex items-center gap-2.5 rounded-lg p-1 font-heading text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Image src="/icon.svg" alt="" width={32} height={32} unoptimized priority />
+            Stack Symbols
+          </Link>
+          <nav aria-label="Page sections" className="-mr-3 flex items-center text-sm">
+            <a href="#how-to-use" className={HEADER_LINK_CLASS}>
+              How to use
+            </a>
+            <a href="#request" className={cn(HEADER_LINK_CLASS, 'hidden sm:inline-flex')}>
+              Request an icon
+            </a>
+          </nav>
         </div>
 
-        {/* Heading */}
-        <h1 className="font-heading text-4xl font-bold tracking-tight leading-[1.2] max-w-2xl text-balance">
-          Find your perfect tech stack symbols
-        </h1>
+        <div className="flex flex-col items-center pt-10 pb-4 text-center sm:pt-14 sm:pb-6">
+          <h1 className="max-w-3xl font-heading text-4xl leading-[1.08] font-bold tracking-[-0.03em] text-balance sm:text-5xl md:text-6xl">
+            Find your perfect tech stack symbols
+          </h1>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground">
+            Browse, copy, and embed high-quality tech stack symbols from our public library — built
+            for developers and designers.
+          </p>
 
-        {/* Subtext */}
-        <p className="text-[15px] text-muted-foreground leading-relaxed max-w-xl text-pretty">
-          Browse, copy, and embed high-quality tech stack symbols from our public library — built
-          for developers and designers.
-        </p>
+          <div className="mt-8 w-full max-w-xl">
+            <SvgSearchBar defaultValue={query.search ?? ''} onSubmit={onSearch} />
+          </div>
 
-        {/* Stats */}
-        <div className="flex items-center gap-6 flex-wrap justify-center mt-1">
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-lg font-medium text-foreground tabular-nums">
-              {libraryTotal === undefined ? '–' : `${libraryTotal}+`}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-1 text-sm">
+            <span className="mr-1 text-muted-foreground">Try</span>
+            {SEARCH_EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => onSearch(example)}
+                className="h-9 cursor-pointer rounded-lg px-2.5 font-medium transition-colors outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+
+          <p className="mt-5 text-sm text-pretty text-muted-foreground">
+            <span className="font-medium text-foreground tabular-nums">
+              {libraryTotal === undefined ? 'SVG icons' : `${libraryTotal}+ SVG icons`}
             </span>
-            <span className="text-[11px] text-muted-foreground">icons</span>
-          </div>
-          <div className="w-px h-7 bg-border/50" />
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-lg font-medium text-foreground">SVG</span>
-            <span className="text-[11px] text-muted-foreground">format</span>
-          </div>
-          <div className="w-px h-7 bg-border/50" />
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-lg font-medium text-foreground">free</span>
-            <span className="text-[11px] text-muted-foreground">forever</span>
-          </div>
+            , free forever. No attribution required.
+          </p>
         </div>
       </header>
-      <SvgSearchBar defaultValue={query.search ?? ''} onSubmit={onSearch} />
       <p role="status" className="sr-only">
         {query.search && meta ? `${meta.total} results for ${query.search}` : ''}
       </p>

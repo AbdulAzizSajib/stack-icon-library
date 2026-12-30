@@ -146,7 +146,16 @@ export function AdminSvgRow({
 function EditForm({ svg, onClose }: { svg: ISvg; onClose: () => void }) {
     const [title, setTitle] = useState(svg.title ?? "");
     const [visibility, setVisibility] = useState<Visibility>(svg.visibility);
+    const [svgContent, setSvgContent] = useState("");
     const update = useUpdateSvg(svg.slug);
+
+    const newSvg = svgContent.trim();
+    const isSvg = /<svg[\s>]/i.test(newSvg);
+
+    const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) setSvgContent(await file.text());
+    };
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -157,8 +166,13 @@ function EditForm({ svg, onClose }: { svg: ISvg; onClose: () => void }) {
             return;
         }
 
+        if (newSvg && !isSvg) {
+            toast.error("The new icon is not an SVG. Paste markup that contains <svg>.");
+            return;
+        }
+
         update.mutate(
-            { title: title.trim() || undefined, visibility },
+            { title: title.trim() || undefined, visibility, svgContent: newSvg || undefined },
             {
                 onSuccess: (res) => {
                     if (res.success) {
@@ -202,6 +216,42 @@ function EditForm({ svg, onClose }: { svg: ISvg; onClose: () => void }) {
                 </select>
             </label>
             <p className="text-xs text-muted-foreground sm:col-span-2">{VISIBILITY_HINT}</p>
+
+            <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <legend className="mb-1 text-xs font-medium">Replace the icon (optional)</legend>
+                <div className="grid gap-2">
+                    <input
+                        type="file"
+                        accept=".svg,image/svg+xml"
+                        aria-label="Choose a new SVG file"
+                        onChange={handleFile}
+                        className="w-full text-xs file:mr-3 file:h-8 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-border/70 file:bg-background file:px-3 file:text-xs file:font-medium"
+                    />
+                    <textarea
+                        value={svgContent}
+                        onChange={(e) => setSvgContent(e.target.value)}
+                        aria-label="New SVG markup"
+                        placeholder="Or paste SVG markup here"
+                        spellCheck={false}
+                        className="h-24 w-full rounded-lg border border-border/70 bg-background p-2 font-mono text-xs"
+                    />
+                </div>
+                <div className="flex h-32 items-center justify-center self-end rounded-lg border border-border/70 bg-muted/20 text-xs text-muted-foreground">
+                    {isSvg ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                            src={`data:image/svg+xml;utf8,${encodeURIComponent(newSvg)}`}
+                            alt="Preview of the new icon"
+                            className="size-20 object-contain"
+                        />
+                    ) : (
+                        "New icon preview"
+                    )}
+                </div>
+                <p className="text-xs text-muted-foreground sm:col-span-2">
+                    The link stays the same. Sites that already show this icon may take a day to update.
+                </p>
+            </fieldset>
             <div className="flex gap-2 sm:col-span-2 sm:justify-end">
                 <Button type="button" size="sm" variant="outline" onClick={onClose}>
                     Cancel

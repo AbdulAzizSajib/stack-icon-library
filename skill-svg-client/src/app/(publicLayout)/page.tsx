@@ -30,7 +30,7 @@ const organizationJsonLd = {
     "@type": "Organization",
     name: SITE_NAME,
     url: SITE_URL,
-    logo: `${SITE_URL}/favicon.ico`,
+    logo: `${SITE_URL}/apple-icon.png`,
 };
 
 type SearchParams = Promise<{
@@ -47,7 +47,7 @@ type SearchParams = Promise<{
 function parseQuery(sp: Awaited<SearchParams>): ISvgListQuery {
     return {
         page: sp.page ? Number(sp.page) : 1,
-        limit: sp.limit ? Number(sp.limit) : 200,
+        limit: sp.limit ? Number(sp.limit) : 500,
         sortBy: (sp.sortBy as ISvgListQuery["sortBy"]) ?? "title",
         sortOrder: (sp.sortOrder as ISvgListQuery["sortOrder"]) ?? "asc",
         search: sp.search || undefined,

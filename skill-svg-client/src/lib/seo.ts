@@ -7,9 +7,9 @@ export const SITE_URL = rawSiteUrl.replace(/\/$/, "");
 export const SITE_NAME = "Stack Symbols";
 
 export const SITE_DESCRIPTION =
-    "Free tech stack SVG icons for your GitHub README and portfolio. Pick your icons and copy one URL that shows them all. No attribution required.";
+    "400+ free tech stack SVG icons. Pick yours, copy one URL, and paste it into your GitHub README or portfolio. No attribution required.";
 
-export const SITE_TITLE = "Free tech stack SVG icons";
+export const SITE_TITLE = "Free Tech Stack SVG Icons for GitHub README";
 
 export const SITE_KEYWORDS = [
     "svg icons",

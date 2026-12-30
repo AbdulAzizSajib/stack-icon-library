@@ -32,6 +32,12 @@ export const updateSvgZodSchema = z
     .object({
         title: z.string().max(120).optional(),
         visibility: visibilityEnum.optional(),
+        // Files often start with an XML declaration, so <svg may come later.
+        svgContent: z
+            .string()
+            .refine((v) => /<svg[\s>]/i.test(v), "This is not an SVG")
+            .refine((v) => new Blob([v]).size <= SVG_MAX_BYTES, "The SVG must be 2 MB or smaller")
+            .optional(),
     })
     .refine((v) => Object.values(v).some((x) => x !== undefined), {
         message: "At least one field is required",
