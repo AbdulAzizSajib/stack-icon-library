@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import status from "http-status";
 import { EventType, Prisma, Visibility } from "../../../generated/prisma/client";
 import { deleteFileFromCloudinary, uploadFileToCloudinary } from "../../config/cloudinary.config";
@@ -252,7 +253,7 @@ const getSvgIconContentBySlug = async (
 
   const svgContent = await response.text();
 
-  if (!usage.isOwnPage) void recordUsage([svgFile.id], EventType.VIEW, usage);
+  if (!usage.isOwnPage) waitUntil(recordUsage([svgFile.id], EventType.VIEW, usage));
 
   return formatOptions ? formatSvg(svgContent, formatOptions) : svgContent;
 };
@@ -424,9 +425,9 @@ const getMultipleSvgIcons = async (
     throw new AppError(status.BAD_GATEWAY, "Failed to fetch SVG contents");
   }
 
-  // ── Fire-and-forget tracking ──────────────────────────────────
+  // ── Tracking, finished after the response is sent ─────────────
   if (!usage.isOwnPage) {
-    void recordUsage(validResults.map((f) => f.id), EventType.VIEW, usage);
+    waitUntil(recordUsage(validResults.map((f) => f.id), EventType.VIEW, usage));
   }
 
 
